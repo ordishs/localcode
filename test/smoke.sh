@@ -152,8 +152,11 @@ if command -v node >/dev/null 2>&1; then
   out="$(PATH="$FAKE/bin:$PATH" fake "$H" env LOCALCODE_MODEL=model-b "$LOCALCODE" -p hi 2>&1)"
   expect "run uses the wrapper config dir" "FAKEPI dir=$H " "$out"
   expect "run passes the discovered model to pi" 'args=--model masa/model-b' "$out"
-  expect "run appends the generated system notes" "append-system-prompt $H/system.md" "$out"
-  sysmd="$(cat "$H/system.md")"
+  if grep -q 'append-system-prompt' "$LOCALCODE"; then bad "run leaves system notes to pi discovery"; else ok "run leaves system notes to pi discovery"; fi
+  names="$(ls "$H" | grep -i '^system\.md$' | tr '\n' ' ')"
+  expect "system notes are written as SYSTEM.md" '^SYSTEM\.md $' "$names"
+  if [[ -e "$H/APPEND_SYSTEM.md" ]]; then bad "no APPEND_SYSTEM.md left beside SYSTEM.md"; else ok "no APPEND_SYSTEM.md left beside SYSTEM.md"; fi
+  sysmd="$(cat "$H/SYSTEM.md")"
   expect "system notes carry the gateway URL" "Gateway URL: $FAKE_URL" "$sysmd"
   expect "system notes carry the model limits" 'Model: model-b' "$sysmd"
   expect "system notes carry the context window" 'Context window: 65536 tokens' "$sysmd"

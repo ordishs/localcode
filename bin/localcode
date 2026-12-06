@@ -142,8 +142,9 @@ write_system() {
     print -r -- "- Maximum output: $MAX_TOKENS tokens"
     if (( BODY_LIMIT_BYTES > 0 )); then print -r -- "- Maximum request body: $BODY_LIMIT_BYTES bytes"; fi
     if (( MAX_CONCURRENT > 0 )); then print -r -- "- Maximum concurrent requests per token: $MAX_CONCURRENT"; fi
-  } >"$tmp" || die "cannot build $LC_HOME/system.md"
-  mv "$tmp" "$LC_HOME/system.md"
+  } >"$tmp" || die "cannot build $LC_HOME/SYSTEM.md"
+  rm -f "$LC_HOME/APPEND_SYSTEM.md" "$LC_HOME/SYSTEM.md"
+  mv "$tmp" "$LC_HOME/SYSTEM.md"
 }
 
 sync_models() {
@@ -197,7 +198,7 @@ case "$cmd" in
     need_tool pi "Install pi from https://pi.dev: npm install -g @earendil-works/pi-coding-agent"
     seed
     sync_models
-    args=(--model "masa/$MODEL" --append-system-prompt "$LC_HOME/system.md")
+    args=(--model "masa/$MODEL")
     if exa_enabled; then
       args+=(-e "$LC_HOME/extensions/exa.ts")
     fi
