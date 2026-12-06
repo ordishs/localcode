@@ -9,8 +9,8 @@ configuration and one bundled tool. It is not a fork of pi and not a model serve
 small.
 
 This file guides agents that work in a clone of this repository. The package does not ship
-it. Rules that apply to every user live in `config/system.md`, which the wrapper appends to
-the pi system prompt. Put a user rule in `config/system.md`, not here.
+it. Rules that apply to every user live in `config/SYSTEM.md`, which the wrapper appends to
+the pi system prompt. Put a user rule in `config/SYSTEM.md`, not here.
 
 ## Hard rules
 
