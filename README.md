@@ -164,7 +164,7 @@ localcode packages            list installed tooling
 localcode exa on|off          toggle the bundled Exa tools
 localcode gh <args>           run GitHub CLI in this environment
 localcode config              print resolved paths and settings
-localcode version             print versions
+localcode version, -v         print versions
 ```
 
 Any unrecognised argument passes through to pi, so `./bin/localcode -p "hello"` works.

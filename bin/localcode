@@ -32,7 +32,7 @@ Usage:
   localcode exa on|off            toggle the bundled Exa web tools
   localcode gh <args>             run GitHub CLI with the same environment
   localcode config                print resolved paths and settings
-  localcode version               print versions
+  localcode version, -v           print versions
 
 Environment:
   MASA_TOKEN                 gateway access token (falls back to LOCAL_LLM_API_KEY)
@@ -186,6 +186,10 @@ newer_than() {
 case "${1:-}" in
   run | init | update | doctor | models | install | remove | uninstall | packages | exa | gh | config | version | help | --help | -h)
     cmd="${1:-run}"
+    shift
+    ;;
+  -v | --version)
+    cmd=version
     shift
     ;;
   *)
