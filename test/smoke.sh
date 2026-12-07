@@ -8,6 +8,8 @@ OWN_HOME=0
 if [[ -z "${SMOKE_HOME:-}" ]]; then
   OWN_HOME=1
 fi
+ZDOTDIR="$(mktemp -d -t localcode-zdot)"
+export ZDOTDIR
 PASS=0
 FAIL=0
 SKIP=0
@@ -379,6 +381,7 @@ expect "exa on" 'on' "$out"
 
 printf '\n\033[1m=== summary: %d passed, %d failed, %d skipped\033[0m\n' "$PASS" "$FAIL" "$SKIP"
 printf 'config dir left at %s\n' "$LOCALCODE_HOME"
+rm -rf "$ZDOTDIR"
 if [[ "$OWN_HOME" == "1" ]]; then
   rm -rf "$LOCALCODE_HOME"
   printf 'removed the temporary config dir\n'
