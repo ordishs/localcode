@@ -63,7 +63,7 @@ your existing `~/.pi`. Everything it owns lives in one place:
 | Path | Contents |
 | --- | --- |
 | `~/.localcode/models.json` | generated on every start from the gateway model list. Do not edit |
-| `~/.localcode/settings.json` | thinking level and compaction. localcode adds a per-model `reserveTokens` |
+| `~/.localcode/settings.json` | thinking level and compaction. localcode adds a per-model `reserveTokens`. The seeded thinking level is `medium` |
 | `~/.localcode/extensions/exa.ts` | bundled `websearch` and `webfetch` |
 | `~/.localcode/npm/` | tooling you install |
 | `~/.localcode/sessions/` | your sessions |
@@ -143,6 +143,17 @@ export LOCALCODE_MODEL=<id>               # an id from that list
 ```
 
 An id that is not in the list stops `localcode` before pi starts and prints the valid ids.
+
+## Reasoning
+
+`localcode` marks every gateway model as a reasoning model. pi then sends `reasoning_effort`
+to the gateway at the thinking level you pick. The seeded level is `medium`. Change it with
+`/thinking` in pi, or edit `defaultThinkingLevel` in `~/.localcode/settings.json`. `init`
+keeps an existing `settings.json`, so an old install keeps its old level until you change it.
+
+The level `off` sends `reasoning_effort: "off"`. Without it the models reason by default.
+The gateway does not report which models support reasoning. Test a new model by hand before
+you rely on it.
 
 `localcode` needs an `llm_proxy` that reports `context_window` and `max_output_tokens`. If
 yours is older, `localcode` stops and tells you to ask the `llm_proxy` owner to upgrade it.

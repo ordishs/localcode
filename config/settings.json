@@ -1,6 +1,6 @@
 {
   "defaultProvider": "masa",
-  "defaultThinkingLevel": "off",
+  "defaultThinkingLevel": "medium",
   "enabledModels": ["masa/*"],
   "compaction": {
     "enabled": true,

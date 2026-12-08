@@ -140,6 +140,8 @@ if command -v node >/dev/null 2>&1; then
   if [[ "$(jq -r '.providers.masa.models[0] | "\(.contextWindow) \(.maxTokens)"' "$m")" == "131072 32768" ]]; then ok "model-a limits copied from the gateway"; else bad "model-a limits copied from the gateway"; fi
   if [[ "$(jq -r '.providers.masa.models[1] | "\(.contextWindow) \(.maxTokens)"' "$m")" == "65536 8192" ]]; then ok "model-b limits copied from the gateway"; else bad "model-b limits copied from the gateway"; fi
   if jq -e '.providers.masa.apiKey == "$MASA_TOKEN"' "$m" >/dev/null 2>&1 && ! grep -rqF "fake-token" "$H"; then ok "no literal token in the config dir"; else bad "no literal token in the config dir"; fi
+  if [[ "$(jq -r '.providers.masa.models | map(.reasoning == true and .thinkingLevelMap.off == "off") | all' "$m")" == "true" ]]; then ok "every model enables reasoning and maps off to the gateway off level"; else bad "every model enables reasoning and maps off to the gateway off level"; fi
+  if [[ "$(jq -r '.defaultThinkingLevel' "$H/settings.json")" == "medium" ]]; then ok "seeded settings.json defaults the thinking level to medium"; else bad "seeded settings.json defaults the thinking level to medium"; fi
   if [[ "$(jq -r '.providers.masa.baseUrl' "$m")" == "$FAKE_URL" ]]; then ok "baseUrl follows LOCALCODE_BASE_URL"; else bad "baseUrl follows LOCALCODE_BASE_URL"; fi
   if [[ "$(jq -r '.compaction.modelOverrides["masa/model-a"].reserveTokens' "$H/settings.json")" == "32768" ]]; then ok "reserveTokens follows the output cap"; else bad "reserveTokens follows the output cap"; fi
   if [[ "$(jq -r '.compaction.reserveTokens' "$H/settings.json")" == "16384" ]]; then ok "the user base reserveTokens is untouched"; else bad "the user base reserveTokens is untouched"; fi
