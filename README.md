@@ -146,14 +146,18 @@ An id that is not in the list stops `localcode` before pi starts and prints the 
 
 ## Reasoning
 
-`localcode` marks every gateway model as a reasoning model. pi then sends `reasoning_effort`
-to the gateway at the thinking level you pick. The seeded level is `medium`. Change it with
-`/thinking` in pi, or edit `defaultThinkingLevel` in `~/.localcode/settings.json`. `init`
-keeps an existing `settings.json`, so an old install keeps its old level until you change it.
+`localcode` reads `reasoning` and `reasoning_levels` for each model from `GET /v1/models`.
+A model with `reasoning: true` is a reasoning model. pi then sends `reasoning_effort` to the
+gateway at the thinking level you pick. A model with no `reasoning` field, for example from
+an older `llm_proxy`, is not a reasoning model.
 
-The level `off` sends `reasoning_effort: "off"`. Without it the models reason by default.
-The gateway does not report which models support reasoning. Test a new model by hand before
-you rely on it.
+When the gateway lists `reasoning_levels`, `/thinking` offers only those levels. When it lists
+none for a reasoning model, `/thinking` offers `off` through `high`. The level `off` sends
+`reasoning_effort: "off"`. Without it the models reason by default.
+
+The seeded thinking level is `medium`. Change it with `/thinking` in pi, or edit
+`defaultThinkingLevel` in `~/.localcode/settings.json`. `init` keeps an existing
+`settings.json`, so an old install keeps its old level until you change it.
 
 `localcode` needs an `llm_proxy` that reports `context_window` and `max_output_tokens`. If
 yours is older, `localcode` stops and tells you to ask the `llm_proxy` owner to upgrade it.

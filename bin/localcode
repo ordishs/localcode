@@ -111,9 +111,14 @@ write_models() {
       apiKey: "$MASA_TOKEN",
       models: [.data[]
         | select((.context_window // .max_model_len // 0) > 0 and (.max_output_tokens // 0) > 0)
-        | {id: .id, name: (.id + " (abila gateway)"), reasoning: true, thinkingLevelMap: {off: "off"}, input: (if .model_type == "vlm" then ["text", "image"] else ["text"] end),
+        | {id: .id, name: (.id + " (abila gateway)"), reasoning: (.reasoning == true), input: (if .model_type == "vlm" then ["text", "image"] else ["text"] end),
            contextWindow: (.context_window // .max_model_len), maxTokens: .max_output_tokens,
-           cost: {input: 0, output: 0, cacheRead: 0, cacheWrite: 0}}]
+           cost: {input: 0, output: 0, cacheRead: 0, cacheWrite: 0}}
+          + (if .reasoning == true then {thinkingLevelMap: (.reasoning_levels as $l
+              | if $l == null then {off: "off"}
+                else (["off", "minimal", "low", "medium", "high", "xhigh", "max"]
+                  | map(. as $x | {key: $x, value: (if ($l | index($x)) != null then $x else null end)}) | from_entries)
+                end)} else {} end)]
     }}}' >"$tmp" || die "cannot build models.json from the gateway reply"
   mv "$tmp" "$LC_HOME/models.json"
   half=$(( CONTEXT_TOKENS / 2 ))

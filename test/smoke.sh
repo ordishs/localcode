@@ -94,8 +94,8 @@ step "limits come from the gateway (fake gateway)"
 FAKE="$(mktemp -d -t localcode-fake)"
 cat >"$FAKE/ok.json" <<'JSON'
 {"object":"list","data":[
- {"id":"model-a","context_window":131072,"max_model_len":131072,"max_output_tokens":32768,"limits":{"max_body_bytes":33554432,"requests_per_minute":30,"max_concurrent":2}},
- {"id":"model-b","context_window":65536,"max_output_tokens":8192,"limits":{"max_body_bytes":33554432,"max_concurrent":2}},
+ {"id":"model-a","context_window":131072,"max_model_len":131072,"max_output_tokens":32768,"reasoning":true,"reasoning_levels":["off","low","medium","xhigh"],"limits":{"max_body_bytes":33554432,"requests_per_minute":30,"max_concurrent":2}},
+ {"id":"model-b","context_window":65536,"max_output_tokens":8192,"reasoning":true,"limits":{"max_body_bytes":33554432,"max_concurrent":2}},
  {"id":"model-c","context_window":1000,"max_output_tokens":5000,"limits":{"max_body_bytes":33554432,"max_concurrent":2}}
 ]}
 JSON
@@ -140,7 +140,9 @@ if command -v node >/dev/null 2>&1; then
   if [[ "$(jq -r '.providers.masa.models[0] | "\(.contextWindow) \(.maxTokens)"' "$m")" == "131072 32768" ]]; then ok "model-a limits copied from the gateway"; else bad "model-a limits copied from the gateway"; fi
   if [[ "$(jq -r '.providers.masa.models[1] | "\(.contextWindow) \(.maxTokens)"' "$m")" == "65536 8192" ]]; then ok "model-b limits copied from the gateway"; else bad "model-b limits copied from the gateway"; fi
   if jq -e '.providers.masa.apiKey == "$MASA_TOKEN"' "$m" >/dev/null 2>&1 && ! grep -rqF "fake-token" "$H"; then ok "no literal token in the config dir"; else bad "no literal token in the config dir"; fi
-  if [[ "$(jq -r '.providers.masa.models | map(.reasoning == true and .thinkingLevelMap.off == "off") | all' "$m")" == "true" ]]; then ok "every model enables reasoning and maps off to the gateway off level"; else bad "every model enables reasoning and maps off to the gateway off level"; fi
+  if jq -e '.providers.masa.models[0] | .reasoning == true and .thinkingLevelMap == {off: "off", minimal: null, low: "low", medium: "medium", high: null, xhigh: "xhigh", max: null}' "$m" >/dev/null 2>&1; then ok "model-a reasoning and level map follow reasoning_levels"; else bad "model-a reasoning and level map follow reasoning_levels"; fi
+  if jq -e '.providers.masa.models[1] | .reasoning == true and .thinkingLevelMap == {off: "off"}' "$m" >/dev/null 2>&1; then ok "model-b reasoning without levels maps only off"; else bad "model-b reasoning without levels maps only off"; fi
+  if jq -e '.providers.masa.models[2] | .reasoning == false and (has("thinkingLevelMap") | not)' "$m" >/dev/null 2>&1; then ok "model-c without a reasoning field is not a reasoning model"; else bad "model-c without a reasoning field is not a reasoning model"; fi
   if [[ "$(jq -r '.defaultThinkingLevel' "$H/settings.json")" == "medium" ]]; then ok "seeded settings.json defaults the thinking level to medium"; else bad "seeded settings.json defaults the thinking level to medium"; fi
   if [[ "$(jq -r '.providers.masa.baseUrl' "$m")" == "$FAKE_URL" ]]; then ok "baseUrl follows LOCALCODE_BASE_URL"; else bad "baseUrl follows LOCALCODE_BASE_URL"; fi
   if [[ "$(jq -r '.compaction.modelOverrides["masa/model-a"].reserveTokens' "$H/settings.json")" == "32768" ]]; then ok "reserveTokens follows the output cap"; else bad "reserveTokens follows the output cap"; fi
